@@ -1,12 +1,11 @@
-import { pool } from '../helper/db.js';
+import { pool } from '../helpers/db.js'
 
-export const selectAllTasks = async () => {
-  return pool.query('SELECT * FROM task ORDER BY id ASC');
-};
+const selectAllTasks = async () => {
+  return await pool.query('SELECT * FROM task')
+}
 
-export const insertTask = async (description) => {
-  return pool.query(
-    'INSERT INTO task (description) VALUES ($1) RETURNING *',
-    [description]
-  );
-};
+const insertTask = async (description) => {
+  return await pool.query('INSERT INTO task (description) VALUES ($1) RETURNING *', [description])
+}
+
+export { selectAllTasks, insertTask }

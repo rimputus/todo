@@ -1,46 +1,39 @@
-import { hash, compare } from "bcrypt";
-import { insertUser, selectUserByEmail } from "../models/user.js";
-import { ApiError } from "../helper/ApiError.js";
+import { hash, compare } from 'bcrypt'
+import { insertUser, selectUserByEmail } from '../models/user.js'
+import { ApiError } from '../helpers/ApiError.js'
 
 const postRegistration = async (req, res, next) => {
   try {
     if (!req.body.email || req.body.email.length === 0) {
-      return next(new ApiError("invalid email for user", 400));
+      return next(new ApiError('invalid email for user', 400))
     }
     if (!req.body.password || req.body.password.length < 8) {
-      return next(new ApiError("invalid password for user", 400));
+      return next(new ApiError('invalid password for user', 400))
     }
-    const hashedPassword = await hash(req.body.password, 10);
-    const userFromDb = await insertUser(req.body.email, hashedPassword);
-    const user = userFromDb.rows[0];
-    return res.status(201).json(createUserObject(user.id, user.email));
-  } catch (error) {
-    return next(error);
+    const hashed = await hash(req.body.password, 10)
+    const result = await insertUser(req.body.email, hashed)
+    const u = result.rows[0]
+    return res.status(201).json({ id: u.id, email: u.email })
+  } catch (e) {
+    return next(e)
   }
-};
-
-const createUserObject = (id, email, token = undefined) => {
-  return {
-    id: id,
-    email: email,
-    ...(token !== undefined && { token: token }),
-  };
-};
+}
 
 const postLogin = async (req, res, next) => {
-  const invalid_credentials_message = "invalid credentials";
   try {
-    const userFromDb = await selectUserByEmail(req.body.email);
-    if (userFromDb.rowCount === 0)
-      return next(new ApiError(invalid_credentials_message));
-    const user = userFromDb.rows[0];
-    if (!await compare(req.body.password, user.password))
-      return next(new ApiError(invalid_credentials_message));
-    const token = sign(req.body.email, process.env.JWT_SECRET_KEY);
-    return res.status(200).json(createUserObject(user.id, user.email, token));
-  } catch (error) {
-    return next(error);
+    const found = await selectUserByEmail(req.body.email)
+    if (found.rowCount === 0) {
+      return next(new ApiError('invalid credentials', 400))
+    }
+    const u = found.rows[0]
+    const ok = await compare(req.body.password, u.password)
+    if (!ok) {
+      return next(new ApiError('invalid credentials', 400))
+    }
+    return res.status(200).json({ id: u.id, email: u.email })
+  } catch (e) {
+    return next(e)
   }
-};
+}
 
-export { postRegistration, postLogin };
+export { postRegistration, postLogin }

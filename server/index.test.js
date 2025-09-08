@@ -1,5 +1,6 @@
 
 import { expect } from "chai"
+import { response } from "express"
 describe("Testing basic database functionality", () => {
  it("should get all tasks", async () => {
  const response = await fetch("http://localhost:3001/")
@@ -57,3 +58,5 @@ describe("Testing user management", () => {
  expect(data.email).to.equal(newUser.email)
  })
 })
+
+

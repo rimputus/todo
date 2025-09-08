@@ -1,4 +1,4 @@
-import { selectAllTasks, insertTask } from '../models/Task.js'
+import { selectAllTasks, insertTask, deleteTask as removeTask } from '../models/Task.js'
 import { ApiError } from '../helpers/ApiError.js'
 
 const getTasks = async (req, res, next) => {
@@ -23,4 +23,16 @@ const postTask = async (req, res, next) => {
   }
 }
 
-export { getTasks, postTask }
+
+
+const deleteTask = async (req, res, next) => {
+  try {
+    const id = req.params.id
+    await removeTask(id)
+    return res.status(200).json({ message: 'Task deleted' })
+  } catch (error) {
+    return next(error)
+  }
+}
+
+export { getTasks, postTask, deleteTask }

@@ -8,4 +8,8 @@ const insertTask = async (description) => {
   return await pool.query('INSERT INTO task (description) VALUES ($1) RETURNING *', [description])
 }
 
-export { selectAllTasks, insertTask }
+const deleteTask = async (id) => {
+  return await pool.query('DELETE FROM task WHERE id = $1', [id])
+}
+
+export { selectAllTasks, insertTask, deleteTask }
